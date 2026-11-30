@@ -1,3 +1,4 @@
+[07-walkthrough (1).md](https://github.com/user-attachments/files/35625872/07-walkthrough.1.md)
 # Exercise 7 — Suricata IDS & Detection Engineering
 
 This walkthrough demonstrates passive intrusion detection, signature analysis, environmental tuning, and custom detection development. Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) and review the [prerequisite knowledge](prerequisite-knowledge.md).
@@ -15,8 +16,6 @@ This host-specific route directs management traffic to OPNsense through the LAN 
 Access `https://172.16.77.1` and navigate to **Services → Intrusion Detection → Administration → Settings**.
 
 Verify IDS is disabled, capture mode is **PCAP live mode (IDS)**, interface is WAN, promiscuous mode is unchecked, and syslog options are disabled. Leave the pattern matcher and log rotation settings unchanged.
-
-![Initial IDS settings](../../images/07-suricata-ids/opnsense-ids-baseline.png)
 
 ## Task 2 — Enable and Configure Suricata
 
@@ -102,8 +101,6 @@ route delete default 10.0.4.2
 
 Under **Interfaces → Assignments**, delete TEMP_NAT and apply. Only WAN and LAN should remain assigned.
 
-![Temporary interface removed](../../images/07-suricata-ids/opnsense-temporary-interface-removed.png)
-
 Shut down OPNsense (`shutdown -p now`), disable VirtualBox Adapter 3, and restart. Verify:
 
 ```sh
@@ -148,8 +145,6 @@ The initial HOME_NET includes `192.168.0.0/16`, `10.0.0.0/8`, and `172.16.0.0/12
 
 Under Settings → Advanced Mode, replace Home networks with `172.16.77.0/24` and apply.
 
-![Protected network configuration](../../images/07-suricata-ids/opnsense-ids-home-network-configuration.png)
-
 ```sh
 grep -E 'HOME_NET:|EXTERNAL_NET:' /usr/local/etc/suricata/suricata.yaml
 service suricata status
@@ -180,8 +175,6 @@ sudo nmap -Pn -sS -p 22,80,443 172.16.77.10
 ```
 
 Confirm the route uses `192.168.50.1 dev eth0`. `-Pn` skips host discovery, `-sS` performs a SYN scan, and `-p` specifies ports. The original firewall policy should keep all three ports filtered.
-
-![SYN scan](../../images/07-suricata-ids/kali-ids-reconnaissance-scan.png)
 
 Restore temporary management connectivity and inspect Alerts. In the observed test, no alert was generated.
 
@@ -227,7 +220,7 @@ grep 'default-rule-path:' /usr/local/etc/suricata/suricata.yaml
 
 The generated rule should begin with `alert`, not `#alert`. The `rules/` directory contains downloaded source rules; `opnsense.rules/` contains generated rules reflecting configured overrides.
 
-![ACK signature verification](../../images/07-suricata-ids/opnsense-ack-scan-signature-verification.png)
+![ACK signature verification](../../images/07-suricata-ids/opnsense-ack-signature-verification.png)
 
 Disable Kali Adapter 2 and run:
 
@@ -237,8 +230,6 @@ sudo nmap -Pn -sA -p 22,80,443 172.16.77.10
 ```
 
 `-sA` performs an ACK scan, assessing filtering rather than whether ports are open or closed.
-
-![ACK scan](../../images/07-suricata-ids/kali-ids-ack-scan.png)
 
 Restore management connectivity and open Alerts. Locate SID 2000538.
 
@@ -363,8 +354,6 @@ ip route get 172.16.77.10
 sudo nmap -Pn -sS -p 22,80,443 172.16.77.10
 ```
 
-![Custom signature SYN scan](../../images/07-suricata-ids/kali-custom-signature-syn-scan.png)
-
 Restore management connectivity and inspect Alerts. The observed event was SID 1000001, LOCAL Possible TCP SYN Scan, from Kali to Ubuntu TCP 80 on WAN, action allowed. This action refers to the IDS, not the firewall.
 
 ![Custom detection alert](../../images/07-suricata-ids/opnsense-custom-signature-detection-alert.png)
@@ -449,5 +438,3 @@ Retain downloaded rulesets and historical alerts. The operational baseline is re
 ---
 
 Return to the [Exercise 07 README](README.md).
-[07-walkthrough.md](https://github.com/user-attachments/files/35625249/07-walkthrough.md)
-
