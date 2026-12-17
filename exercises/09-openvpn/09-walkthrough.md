@@ -17,7 +17,12 @@ timedatectl
 
 OpenVPN 2.7.8 was installed.
 
- Verify the original route via `192.168.50.1` on `eth0`. `command -v` locates an executable and `head -n 3` limits output to three lines.
+ Verify the original route via `192.168.50.1` on `eth0`.
+
+**Command explanation:**
+
+- `command -v` — Locates an executable.
+- `head -n 3` — Limits output to three lines.
 
 On OPNsense:
 
@@ -40,7 +45,12 @@ sudo nmap -Pn -sS -p 22,80,514 172.16.77.10
 sudo nmap -Pn -sS -p 22,80,514 172.16.77.11
 ```
 
-All tested ports were filtered. `-Pn` skips host discovery and `-sS` performs a TCP SYN scan.
+All tested ports were filtered.
+
+**Command explanation:**
+
+- `-Pn` — Skips host discovery.
+- `-sS` — Performs a TCP SYN scan.
 
 ![kali pre vpn access baseline](<../../images/09-openvpn/kali-pre-vpn-access-baseline.png>)
 
@@ -147,7 +157,12 @@ ifconfig -l
 netstat -rn -f inet
 ```
 
-`pgrep -lf` shows matching processes and full command lines; `sockstat -4 -l` lists IPv4 listening sockets. The server listened on `192.168.50.1:1194`, created `ovpns1`, and installed the `10.8.0.0/24` route. Saving without applying did not start the instance.
+**Command explanation:**
+
+- `pgrep -lf` — Shows matching processes and full command lines.
+- `sockstat -4 -l` — Lists IPv4 listening sockets.
+
+The server listened on `192.168.50.1:1194`, created `ovpns1`, and installed the `10.8.0.0/24` route. Saving without applying did not start the instance.
 
 ![OpenVPN server running](<../../images/09-openvpn/opnsense-openvpn-service-verification.png>)
 
@@ -186,7 +201,14 @@ grep -E '^(client|dev|proto|remote |remote-cert-tls|verify-x509-name|nobind|auth
 ls -l ~/vpn/lab-vpn.ovpn
 ```
 
-Adjust the download path if necessary. `chmod 600` restricts reading and writing to the owner; `grep -E` uses extended regular expressions to display selected directives and opening tags without exposing private key contents. The profile included the remote endpoint, server subject verification, server certificate purpose check, CA, client certificate, private key and TLS-crypt block. No username/password directive appeared.
+Adjust the download path if necessary.
+
+**Command explanation:**
+
+- `chmod 600` — Restricts reading and writing to the owner.
+- `grep -E` — Uses extended regular expressions to display selected directives and opening tags without exposing private key contents.
+
+The profile included the remote endpoint, server subject verification, server certificate purpose check, CA, client certificate, private key and TLS-crypt block. No username/password directive appeared.
 
 ![Client profile inspection](<../../images/09-openvpn/kali-openvpn-client-profile-verification.png>)
 
@@ -203,7 +225,13 @@ nc -zv -w 3 172.16.77.10 22
 nc -zv -w 3 172.16.77.10 80
 ```
 
-WAN ping succeeds; both internal TCP connections time out. `nc -z` tests a port without sending application data, `-v` reports details and `-w 3` sets a three-second timeout.
+WAN ping succeeds; both internal TCP connections time out.
+
+**Command explanation:**
+
+- `nc -z` — Tests a port without sending application data.
+- `-v` — Reports details.
+- `-w 3` — Sets a three-second timeout.
 
 ![Pre-VPN baseline](<../../images/09-openvpn/kali-openvpn-network-isolation.png>)
 
@@ -244,7 +272,11 @@ A routing table can contain multiple routes to the same destination network. Lin
 
 The original static route (metric 100) was installed during lab setup to send internal-network traffic through the firewall's WAN interface. OpenVPN added a second route (metric 200) to the same subnet through the tunnel. Although the VPN was connected, the original route still won.
 
-This matters because a failed connection over `eth0` would only demonstrate the existing WAN filtering, not the OpenVPN firewall policy. The `ip route get` command shows the actual selected path and source address for a destination, making it more useful here than simply checking that `tun0` exists.
+This matters because a failed connection over `eth0` would only demonstrate the existing WAN filtering, not the OpenVPN firewall policy.
+
+**Command explanation:**
+
+- `ip route get` — Shows the actual selected path and source address for a destination, making it more useful here than simply checking that `tun0` exists.
 
 Adding a temporary metric-50 route makes the VPN path preferred while preserving the original persistent route. The route to the VPN server itself must remain on `eth0` so that the encrypted transport does not depend on its own tunnel. The adjustment is intentionally temporary and disappears when the tunnel interface is removed.
 
@@ -269,7 +301,11 @@ nc -nzv -w 3 172.16.77.10 80
 nc -nzv -w 3 172.16.77.11 514
 ```
 
-`-n` disables DNS resolution. All three connections timed out despite successful VPN authentication.
+**New parameter:**
+
+- `-n` — Disables DNS resolution.
+
+All three connections timed out despite successful VPN authentication.
 
 ![kali openvpn pre authorization testing](<../../images/09-openvpn/kali-openvpn-pre-authorization-testing.png>)
 
@@ -287,7 +323,11 @@ On Debian as root:
 grep 'filterlog' /var/log/remote/172.16.77.1/syslog.log | grep -F '10.8.0.2,' | tail -n 10
 ```
 
-`grep -F` matches literal text. The logs show `ovpns1,match,block,in` for SSH, HTTP and syslog. Repeated entries represent repeated connection attempts or retransmissions, not necessarily separate sessions.
+**Command explanation:**
+
+- `grep -F` — Matches literal text.
+
+The logs show `ovpns1,match,block,in` for SSH, HTTP and syslog. Repeated entries represent repeated connection attempts or retransmissions, not necessarily separate sessions.
 
 ![Blocked VPN traffic](<../../images/09-openvpn/debian-openvpn-blocked-traffic-logs.png>)
 
@@ -331,7 +371,14 @@ nc -nzv -w 3 172.16.77.11 514
 wget --spider -S -T 5 -t 1 http://172.16.77.10
 ```
 
-`--spider` checks resource availability without downloading it, `-S` displays server headers, `-T 5` sets timeout and `-t 1` limits attempts. HTTP was open and returned `HTTP/1.1 200 OK`; SSH and syslog timed out. Netcat labels TCP 514 as shell based on its service mapping, but Debian uses it for syslog.
+**Command explanation:**
+
+- `--spider` — Checks resource availability without downloading it.
+- `-S` — Displays server headers.
+- `-T 5` — Sets timeout.
+- `-t 1` — Limits attempts.
+
+HTTP was open and returned `HTTP/1.1 200 OK`; SSH and syslog timed out. Netcat labels TCP 514 as shell based on its service mapping, but Debian uses it for syslog.
 
 ![Least-privilege validation](<../../images/09-openvpn/kali-openvpn-least-privilege-validation.png>)
 
@@ -386,7 +433,13 @@ rm ~/vpn/lab-vpn.ovpn
 rmdir ~/vpn
 ```
 
-Remove any duplicate exported profiles. `rmdir` only removes an empty directory. Retain the installed OpenVPN package. Disable the temporary LAN adapter and verify:
+Remove any duplicate exported profiles.
+
+**Command explanation:**
+
+- `rmdir` — Only removes an empty directory.
+
+Retain the installed OpenVPN package. Disable the temporary LAN adapter and verify:
 
 ```bash
 ip -br addr
@@ -412,3 +465,5 @@ grep 'filterlog' /var/log/remote/172.16.77.1/syslog.log | grep -F '192.168.50.10
 Rsyslog remained active and listening on `172.16.77.11:514`. Logs show WAN ICMP permitted and HTTP, SSH and syslog denied on em0. Centralized logging and original segmentation were preserved.
 
 ![Collector baseline restored](<../../images/09-openvpn/debian-openvpn-baseline-restored.png>)
+
+Functional testing is complete. Resolve the outstanding clock discrepancy before Exercise 10. Retain historical logs and NTP infrastructure.
