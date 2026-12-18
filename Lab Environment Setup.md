@@ -91,14 +91,15 @@ Disable all unused adapters. Use **Promiscuous Mode: Deny** and ensure **Cable C
 
 1. Create `VM_OPNsense` in VirtualBox using **BSD / FreeBSD (64-bit)**.
 2. Allocate **4 GB RAM**, **2 virtual CPUs**, and a **20 GB dynamically allocated virtual disk**. Leave EFI disabled.
-3. Attach the extracted OPNsense installation ISO and start the VM.
-4. At the installer environment, sign in with the installation account (`installer` / `opnsense`) and perform the installation to the virtual disk. The documented installation used **UFS**.
-5. Set a unique root password, reboot, and remove the ISO from the virtual optical drive.
-6. Assign interfaces at the console using **1) Assign interfaces**:
+3. Navigate to **Settings → System → Motherboard** and enable **Hardware Clock in UTC Time**. This ensures consistency between the virtual hardware clock and the OPNsense system clock following a reboot.
+4. Attach the extracted OPNsense installation ISO and start the VM.
+5. At the installer environment, sign in with the installation account (`installer` / `opnsense`) and perform the installation to the virtual disk. The documented installation used **UFS**.
+6. Set a unique root password, reboot, and remove the ISO from the virtual optical drive.
+7. Assign interfaces at the console using **1) Assign interfaces**:
    - WAN: `em0`
    - LAN: `em1`
    - OPT1: none
-7. Use **2) Set interface IP address** to configure LAN as `172.16.77.1/24`, with no upstream gateway, and enable DHCP for the LAN. Keep HTTPS management enabled.
+8. Use **2) Set interface IP address** to configure LAN as `172.16.77.1/24`, with no upstream gateway, and enable DHCP for the LAN. Keep HTTPS management enabled.
 
 **Initial management access:** The web interface is reached from a host temporarily connected to the LAN at `https://172.16.77.1`. A browser warning for the default self-signed certificate is expected. Confirm the destination before proceeding.
 
@@ -313,6 +314,69 @@ Expected: `172.16.77.11/24`, a route to `192.168.50.0/24` via `172.16.77.1`, and
 ![Debian IP and routing](images/lab-setup/debian-ip-and-routing-configuration.png)
 ![Debian OPNsense LAN connectivity](images/lab-setup/debian-opnsense-connectivity-verification.png)
 
+
+### 6.1 Configure rsyslog startup ordering
+
+Once rsyslog has been installed and configured as a centralized log collector, configure the service to start after the network is online. This ensures that Debian has obtained its reserved IP address before rsyslog attempts to bind to `172.16.77.11:514`.
+
+Enter a root shell:
+
+```bash
+su -
+```
+
+Enable the network wait-online service and create a systemd service override:
+
+```bash
+systemctl enable ifupdown-wait-online.service
+SYSTEMD_EDITOR=nano systemctl edit rsyslog.service
+```
+
+Add the following configuration above the line indicating that subsequent content will be discarded:
+
+```ini
+[Unit]
+Wants=network-online.target
+After=network-online.target
+```
+
+Save and exit the editor using `Ctrl+O`, `Enter`, and `Ctrl+X`.
+
+Reload the systemd configuration and restart rsyslog:
+
+```bash
+systemctl daemon-reload
+systemctl restart rsyslog
+systemctl cat rsyslog.service
+ss -lntp | grep ':514'
+```
+
+Reboot Debian to verify that the configuration persists:
+
+```bash
+reboot
+```
+
+After rebooting, enter a root shell and verify:
+
+```bash
+su -
+ip -br addr
+systemctl status ifupdown-wait-online --no-pager
+systemctl is-active rsyslog
+ss -lntp | grep ':514'
+journalctl -u rsyslog -b --no-pager
+```
+
+Expected:
+
+- Debian receives its reserved IP address of `172.16.77.11`.
+- The wait-online service completes successfully.
+- The rsyslog service reports `active`.
+- TCP port 514 is listening on `172.16.77.11`.
+- No address-binding errors appear in the current boot journal.
+
+
 ## 7. Configure Kali's persistent external address
 
 1. Start `VM_Kali` with **Adapter 1 only**, connected to `Lab-External`. Confirm the active NetworkManager profile and interface:
@@ -436,6 +500,18 @@ The completed baseline verified successful Kali-to-OPNsense WAN ICMP and failed 
 
 ## 11. Before starting the security exercises
 
+
+## 11. Before starting the security exercises
+
 Take a VirtualBox snapshot of each VM before introducing exercise-specific rules, services, or test traffic. Keep the environment isolated, and do not publish credentials, private keys, or sensitive firewall configuration exports.
 
+Verify that all virtual machines have consistent system clocks before beginning each exercise. Consistent timestamps are necessary for accurate log analysis, event correlation, and incident investigation.
+
+Prolonged suspension of the physical host while virtual machines remain running may disrupt guest clock synchronization and service availability.
+
+If significant clock discrepancies occur following host suspension, restart the affected virtual machines and verify their system times before proceeding.
+
+Gracefully shut down the virtual machines when the lab will not be used for an extended period.
+
 The lab is now ready for **Exercise 1 — Stateful Firewall & Network Segmentation**.
+
