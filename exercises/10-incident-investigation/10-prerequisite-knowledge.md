@@ -177,4 +177,3 @@ The objective is not to force every observation into a predetermined attack narr
 ---
 
 Return to the [Exercise 10 README](README.md) or continue to the [walkthrough](10-walkthrough.md).
-[prerequisite-knowledge (14).md](https://github.com/user-attachments/files/36659056/prerequisite-knowledge.14.md)
