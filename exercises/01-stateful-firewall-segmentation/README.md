@@ -26,7 +26,7 @@ You are responsible for a small segmented network. An external testing workstati
 
 ## Prerequisites
 
-Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) guide and confirm that the four-VM environment is operational.
+Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) guide, review the [Prerequisite Knowledge](01-prerequisite-knowledge.md). and confirm that the four-VM environment is operational.
 
 | Component | Address | Role |
 |---|---|---|
