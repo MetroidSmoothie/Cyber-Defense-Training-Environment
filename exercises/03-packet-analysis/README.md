@@ -26,7 +26,7 @@ You are investigating network communications in a segmented lab. Internal hosts 
 
 ## Prerequisites
 
-Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md). Confirm that `tcpdump` is available on Ubuntu, Wireshark is available on Kali, and Apache is running on Ubuntu. Keep the temporary HTTP allow rule from Exercise 1 removed.
+Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) and review the [Prerequisite Knowledge](03-prerequisite-knowledge.md). Confirm that `tcpdump` is available on Ubuntu, Wireshark is available on Kali, and Apache is running on Ubuntu. Keep the temporary HTTP allow rule from Exercise 1 removed.
 
 | Component | Address | Role |
 |---|---|---|
