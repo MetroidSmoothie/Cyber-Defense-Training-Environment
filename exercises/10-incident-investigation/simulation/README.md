@@ -2,7 +2,7 @@
 
 ## Overview
 
-The EX10 Security Incident Simulator is a benign C# console application developed for Exercise 10 of the Network Security Project. It generates controlled endpoint and network activity for practicing security monitoring, event correlation, incident investigation, and response within an isolated virtual lab.
+The EX10 Security Incident Simulator is a benign C# console application developed for Exercise 10 of the Cyber Defense Training Environment. It generates controlled endpoint and network activity for practicing security monitoring, event correlation, incident investigation, and response within an isolated virtual lab.
 
 The simulator is not actual malware. Participants may develop and compile the application themselves or use the optional precompiled executable.
 
