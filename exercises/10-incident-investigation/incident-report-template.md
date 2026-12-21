@@ -1,6 +1,6 @@
 # Exercise 10 — Incident Investigation Report
 
-**Network Security Project | Analyst report template**
+**Cyber Defense Training Environment | Analyst report template**
 
 Use this document to record the results of your own investigation after completing the [Exercise 10 walkthrough](10-walkthrough.md). The report is an analyst deliverable, not an additional walkthrough or answer key. Replace bracketed prompts and blank table entries with your observations. Add rows or findings as needed.
 
