@@ -25,7 +25,7 @@ An external host attempts to access a protected SSH server. Determine whether th
 
 ## Prerequisites
 
-Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) and review the [prerequisite knowledge](prerequisite-knowledge.md).
+Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) and review the [prerequisite knowledge](08-prerequisite-knowledge.md).
 
 | Component | Address | Role |
 |---|---|---|
