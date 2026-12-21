@@ -1818,4 +1818,3 @@ The operational baseline is restored; historical telemetry, the retained simulat
 ---
 
 Return to the [Exercise 10 README](README.md), review the [prerequisite knowledge](10-prerequisite-knowledge.md), or return to the [project README](../../README.md).
-ading 10-walkthrough (1).md…]()
