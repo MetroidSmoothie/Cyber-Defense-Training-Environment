@@ -19,7 +19,7 @@ Configuring this environment and completing these labs will provide valuable exp
 
 Finally, I encourage building on and personalizing this environment after configuring it. Reconfigure, rework, supplement, augment, or completely blow it up altogether. Then document it on your own GitHub repo. 
 
-## Baseline Network Topology
+## Network Topology
 
 ![Network topology showing Kali on Lab-External, OPNsense routing between the two segments, and Ubuntu and Debian on Lab-Internal. The entire VirtualBox lab is isolated from external networks.](images/lab-setup/opnsense-cybersecurity-lab-topology.png)
 
