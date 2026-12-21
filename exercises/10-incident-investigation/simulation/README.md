@@ -61,4 +61,3 @@ If the hashes do not match, do not execute the downloaded file. The checksum app
 ## Exercise Instructions
 
 Refer to the [Exercise 10 overview](../README.md) and [walkthrough](../10-walkthrough.md) for environment preparation, simulator execution, endpoint and network investigation, incident response, and artifact cleanup.
-d…]()
