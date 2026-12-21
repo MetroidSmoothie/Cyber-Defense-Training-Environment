@@ -33,7 +33,7 @@ Follow the development and publishing instructions in the [Exercise 10 walkthrou
 
 ### Option B — Download the Precompiled Executable
 
-1. Download `EX10-Incident-Simulator.zip` from the repository's [Releases page](https://github.com/MetroidSmoothie/Network-Security-Project/releases), once published.
+1. Download `EX10-Incident-Simulator.zip` and `SHA256SUMS.txt` from the [EX10 Security Incident Simulator — v1.0.0 release](https://github.com/MetroidSmoothie/Cyber-Defense-Training-Environment/releases/tag/ex10-simulator-v1.0.0).
 2. Extract the archive within the isolated Windows lab VM.
 3. Verify the extracted executable's SHA-256 checksum before execution.
 4. Complete the applicable endpoint monitoring and network infrastructure prerequisites in the [Exercise 10 walkthrough](../10-walkthrough.md).
