@@ -2,7 +2,7 @@
 
 This exercise introduces the concepts behind reducing the attack surface of a Linux server by controlling how network services listen for incoming connections. You do not need to memorize these concepts before beginning the exercise, but understanding them will help you interpret the results of your testing.
 
-If you are unfamiliar with IP addressing, ports, network segmentation, or firewall filtering, review the [Exercise 01 Prerequisite Knowledge](../01-stateful-firewall-segmentation/prerequisite-knowledge.md) first.
+If you are unfamiliar with IP addressing, ports, network segmentation, or firewall filtering, review the [Exercise 01 Prerequisite Knowledge](../01-stateful-firewall-segmentation/01-prerequisite-knowledge.md) first.
 
 ## 1. Attack Surface
 
