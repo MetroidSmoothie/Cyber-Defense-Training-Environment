@@ -22,6 +22,7 @@ Finally, I encourage building on and personalizing this environment after config
 ## Network Topology
 
 ![Network topology showing Kali on Lab-External, OPNsense routing between the two segments, and Ubuntu and Debian on Lab-Internal. The entire VirtualBox lab is isolated from external networks.](images/lab-setup/opnsense-cybersecurity-lab-topology.png)
+**Note:** The diagram represents the completed five-VM lab environment. The initial deployment consists of OPNsense, Kali Linux, Ubuntu, and Debian. The Windows 11 VM is introduced and configured during [Exercise 10 — Simulated Security Incident Investigation](exercises/10-incident-investigation/README.md).
 
 *The entire lab is isolated from internet and physical network connectivity. **Lab-External** and **Lab-Internal** are separate network segments connected through OPNsense; they are not independent internet-connected networks.*
 
