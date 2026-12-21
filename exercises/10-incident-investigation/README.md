@@ -48,8 +48,9 @@ A custom C# application generates controlled training artifacts and network acti
 
 ## Incident Simulator
 
-Participants may develop and compile the provided C# source code using the .NET 10 SDK or use the precompiled Windows x64 executable when available. Both options support the same investigation objectives. Review the [Simulator Documentation](simulation/README.md) for source code, distribution instructions and SHA-256 integrity verification.
+Participants may develop and compile the provided C# source code using the .NET 10 SDK or download the [precompiled Windows x64 executable](https://github.com/MetroidSmoothie/Cyber-Defense-Training-Environment/releases/tag/ex10-simulator-v1.0.0). Both options support the same investigation objectives.
 
+Review the [Simulator Documentation](simulation/README.md) for source code, distribution instructions, and SHA-256 integrity verification.
 ## Assessment Tasks
 
 | Task | Objective |
