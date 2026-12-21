@@ -106,11 +106,6 @@ date -u
 
 Compare UTC across the VMs. If a VM was saved or the host slept for an extended period, restart the guests normally and recheck. If needed, follow Task 1 of [Exercise 8](../08-centralized-syslog/08-walkthrough.md) to re-establish the common time reference. Do not proceed with significantly mismatched clocks.
 
-![OPNsense time baseline](../../images/10-incident-investigation/opnsense-incident-time-baseline.png)
-![Debian time baseline](../../images/10-incident-investigation/debian-incident-time-baseline.png)
-![Ubuntu time baseline](../../images/10-incident-investigation/ubuntu-incident-time-baseline.png)
-![Kali time baseline](../../images/10-incident-investigation/kali-incident-time-baseline.png)
-
 ### 1.3 Verify centralized syslog
 
 On Debian:
@@ -151,8 +146,6 @@ sudo grep -F 'Centralized syslog baseline verification' /var/log/remote/172.16.7
 
 Confirm the current test message appears on Debian.
 
-![Debian centralized syslog verification](../../images/10-incident-investigation/debian-incident-baseline-verification.png)
-
 ## Task 2 — Windows Endpoint Provisioning
 
 ### 2.1 Create the Windows 11 VM
@@ -185,9 +178,17 @@ While the Windows VM is still clean and temporarily able to retrieve software, o
 
 If using the optional precompiled simulator, obtain the release ZIP and the published checksum using the host or clean provisioning environment. See [Simulator Documentation](simulation/README.md). Do not execute the simulator until the final isolated network and monitoring are ready.
 
-Extract the Sysmon ZIP to a new directory named `C:\Lab\Tools\Sysmon`. You can do this in File Explorer by right-clicking the ZIP, selecting **Extract All**, and entering that destination. Confirm `Sysmon64.exe` is present.
+Extract the Sysmon ZIP to a new directory named `C:\Tools\Sysmon`. You can do this in File Explorer by right-clicking the ZIP, selecting **Extract All**, and entering that destination. Confirm `Sysmon64.exe` is present. Before executing it, verify its Authenticode signature from PowerShell:
 
-![Sysmon download verification](../../images/10-incident-investigation/windows-sysmon-download-verification.png)
+```powershell
+cd C:\Tools\Sysmon
+Get-AuthenticodeSignature .\Sysmon64.exe | Select-Object Status,SignerCertificate
+(Get-AuthenticodeSignature .\Sysmon64.exe).SignerCertificate.Subject
+```
+
+The result should show a valid Microsoft signature.
+
+![Sysmon download, extraction and Authenticode signature verification](../../images/10-incident-investigation/windows-endpoint-telemetry-architecture.png)
 
 If building from source, run the downloaded Microsoft .NET SDK installer and follow the prompts. Keep the required runtime and SDK updates current before disconnecting the VM.
 
@@ -198,7 +199,7 @@ Open **Start → Windows Security** and verify that Virus & threat protection an
 Open PowerShell as administrator: search for **PowerShell** in Start, right-click it, and select **Run as administrator**. Approve the UAC prompt.
 
 ```powershell
-Get-MpComputerStatus | Select-Object AntivirusEnabled,RealTimeProtectionEnabled,AntispywareEnabled
+Get-MpComputerStatus | Select-Object AntivirusEnabled,RealTimeProtectionEnabled,AntivirusSignatureLastUpdated
 Get-NetFirewallProfile | Select-Object Name,Enabled
 ```
 
@@ -217,7 +218,7 @@ Get-NetFirewallProfile | Select-Object Name,Enabled
 On Windows, open an administrative PowerShell window:
 
 ```powershell
-cd C:\Lab\Tools\Sysmon
+cd C:\Tools\Sysmon
 ls
 .\Sysmon64.exe -s
 ```
@@ -235,7 +236,7 @@ The documented installation used Sysmon 15.31 and schema version 4.91. If your v
 Open a new configuration file with Notepad:
 
 ```powershell
-notepad C:\Lab\Tools\Sysmon\sysmon-config.xml
+notepad C:\Tools\Sysmon\sysmon-config.xml
 ```
 
 When asked whether to create the file, select **Yes**. Enter the following:
@@ -255,29 +256,31 @@ When asked whether to create the file, select **Yes**. Enter the following:
 
 Select **File → Save**. If using Save As, select **All files** as the file type and ensure the name is `sysmon-config.xml`, not `sysmon-config.xml.txt`.
 
+![Sysmon XML configuration](../../images/10-incident-investigation/windows-sysmon-xml-configuration.png)
+
+Verify that the saved file is well-formed XML before installation:
+
+```powershell
+Get-Item .\sysmon-config.xml
+[xml]$SysmonConfig = Get-Content .\sysmon-config.xml -Raw
+$SysmonConfig.Sysmon
+```
+
+Confirm that the schema version, SHA-256 hash algorithm and event filtering are present. XML parsing checks syntax; the subsequent Sysmon installation validates the configuration against its supported schema.
+
+![Saved Sysmon XML file and successful PowerShell parsing](../../images/10-incident-investigation/windows-sysmon-xml-validation.png)
+
 **Configuration explanation:**
 
 - `HashAlgorithms` — Records SHA-256 hashes for supported events.
 - `onmatch="exclude"` with an empty filter — Does not exclude any events of that type.
 - `ProcessCreate`, `NetworkConnect`, `FileCreate`, `RegistryEvent`, and `DnsQuery` — Enable the telemetry needed for this training exercise.
 
-```text
-Windows activity
-   |
-   v
-Sysmon service and driver
-   |
-   v
-Sysmon Operational event log
-   |
-   +--> Event Viewer / PowerShell
-```
+![Sysmon telemetry categories and Windows Operational event log](../../images/10-incident-investigation/windows-sysmon-event-collection.png)
 
 Sysmon records the configured activity to a local Windows event log, which can then be queried by an investigator.
 
 This intentionally broad configuration is suitable for a small lab. Production configurations generally require more selective filtering and log-retention planning.
-
-![Sysmon XML configuration](../../images/10-incident-investigation/windows-sysmon-xml-configuration.png)
 
 ### 2.6 Install Sysmon
 
@@ -310,9 +313,8 @@ Get-Service Sysmon64
 
 Confirm the service is running, SHA-256 is selected, and all five event categories are configured.
 
-![Sysmon installation verification — part 1](../../images/10-incident-investigation/windows-sysmon-service-verification.png)
-![Sysmon installation verification — part 2](../../images/10-incident-investigation/windows-sysmon-configuration-verification.png)
-![Sysmon installation verification — part 3](../../images/10-incident-investigation/windows-sysmon-event-log-verification.png)
+![Sysmon64 service running](../../images/10-incident-investigation/windows-sysmon-service-verification.png)
+![Active Sysmon configuration](../../images/10-incident-investigation/windows-sysmon-configuration-verification.png)
 
 ### 2.8 Verify the event log and configure retention
 
@@ -327,7 +329,7 @@ The original run used a much smaller log and older events could not be retrieved
 In PowerShell:
 
 ```powershell
-Get-WinEvent -ListLog 'Microsoft-Windows-Sysmon/Operational' | Select-Object LogName,RecordCount,MaximumSizeInBytes
+Get-WinEvent -ListLog 'Microsoft-Windows-Sysmon/Operational' | Select-Object LogName,IsEnabled,RecordCount,MaximumSizeInBytes
 ```
 
 **Command explanation:**
@@ -336,7 +338,17 @@ Get-WinEvent -ListLog 'Microsoft-Windows-Sysmon/Operational' | Select-Object Log
 - `RecordCount` — Number of retained records.
 - `MaximumSizeInBytes` — Configured maximum size.
 
-![Sysmon event count verification](../../images/10-incident-investigation/windows-sysmon-event-count-verification.png)
+![Sysmon Operational event log enabled and receiving records](../../images/10-incident-investigation/windows-sysmon-event-log-verification.png)
+
+To confirm the expected categories are being recorded, count recent events by ID:
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Sysmon/Operational';StartTime=(Get-Date).AddMinutes(-15);Id=1,3,11,12,13,22} | Group-Object Id | Sort-Object Name | Select-Object Name,Count
+```
+
+The numbers vary with endpoint activity. Registry telemetry can be particularly noisy, which is why sufficient log retention matters.
+
+![Recent Sysmon event counts grouped by event ID](../../images/10-incident-investigation/windows-sysmon-event-count-verification.png)
 
 ### 2.9 Connect Windows to the isolated network
 
@@ -455,16 +467,17 @@ w32tm /stripchart /computer:172.16.77.1 /dataonly /samples:5
 
 A UTC display alone does not prove synchronization. Confirm the clocks are reasonably aligned before collecting evidence.
 
-![Windows time synchronization — part 1](<../../images/10-incident-investigation/windows-ntp-synchronization-verification(1).png>)
-![Windows time synchronization — part 2](<../../images/10-incident-investigation/windows-ntp-synchronization-verification(2).png>)
+![Windows NTP source, synchronization status and measured time offset](../../images/10-incident-investigation/windows-ntp-synchronization-verification.png)
 
 ### 2.12 Verify endpoint connectivity
 
 ```powershell
 ipconfig
 route print -4
-Test-NetConnection 172.16.77.1
+ping 172.16.77.1
 Test-NetConnection 172.16.77.10 -Port 80
+Test-NetConnection 172.16.77.11 -Port 514
+Test-NetConnection 1.1.1.1 -Port 443
 ```
 
 **Command explanation:**
@@ -474,6 +487,11 @@ Test-NetConnection 172.16.77.10 -Port 80
 
 The LAN gateway is reachable and Ubuntu's HTTP service should be available under the original LAN policy. The external HTTP service has not yet been prepared.
 
+Confirm TCP 514 is reachable on Debian and the public-IP connectivity test fails. The failed test is a spot check, not proof of complete isolation; also verify the VirtualBox adapters and routing as described above.
+
+![Windows isolated LAN gateway and Ubuntu HTTP connectivity](<../../images/10-incident-investigation/windows-isolated-network-connectivity-verification(1).png>)
+![Debian TCP 514 reachable and public HTTPS connection unreachable](<../../images/10-incident-investigation/windows-isolated-network-connectivity-verification(2).png>)
+
 ### 2.13 Generate and verify endpoint telemetry
 
 #### 2.13.1 Prepare a temporary test folder
@@ -481,7 +499,7 @@ The LAN gateway is reachable and Ubuntu's HTTP service should be available under
 From PowerShell under the lab user:
 
 ```powershell
-mkdir C:\Lab\TelemetryTest
+mkdir C:\Lab\Validation
 ```
 
 **Command explanation:**
@@ -495,19 +513,19 @@ Ensure the lab user has write permission to C:\Lab. If access is denied, sign in
 Run these commands individually. They generate controlled activity to confirm Sysmon's visibility before the incident. Some commands return no visible output.
 
 ```powershell
-cmd.exe /c echo EX10 Telemetry Test
+cmd.exe /c echo EX10-Process-Test
 ```
 
 ```powershell
-"EX10 telemetry test" | Out-File C:\Lab\TelemetryTest\test.txt
+Set-Content -Value "Exercise 10 file creation validation" -Path C:\Lab\Validation\EX10-File-Test.txt
 ```
 
 ```powershell
-New-Item -Path HKCU:\Software\NetworkSecurityLab\TelemetryTest -Force
+New-Item -Path HKCU:\Software\NetworkSecurityLab\EX10-Registry-Test -Force
 ```
 
 ```powershell
-New-ItemProperty -Path HKCU:\Software\NetworkSecurityLab\TelemetryTest -Name TestValue -Value "TelemetryTest" -PropertyType String -Force
+New-ItemProperty -Path HKCU:\Software\NetworkSecurityLab\EX10-Registry-Test -Name Validation -Value "EX10-Registry-Value-Test" -PropertyType String -Force
 ```
 
 ```powershell
@@ -521,7 +539,7 @@ Resolve-DnsName ubuntu.lab.local -Server 172.16.77.1
 **Command explanation:**
 
 - `cmd.exe /c` — Runs a single harmless command and exits.
-- `Out-File` — Writes text to a file.
+- `Set-Content` — Writes text to the specified file.
 - `New-Item` — Creates the specified registry key.
 - `New-ItemProperty` — Creates a test registry value. `HKCU` refers to the current user's registry hive.
 - `Resolve-DnsName` — Performs a DNS lookup against the specified server.
@@ -538,7 +556,7 @@ $since = (Get-Date).AddMinutes(-5)
 Query recent process creation:
 
 ```powershell
-Get-WinEvent -FilterHashtable @{LogName=$log;Id=1;StartTime=$since} -MaxEvents 100 | Where-Object {$_.Message -match 'EX10 Telemetry Test'} | Select-Object -First 1 TimeCreated,Id,Message | Format-List
+Get-WinEvent -FilterHashtable @{LogName=$log;Id=1;StartTime=$since} -MaxEvents 100 | Where-Object {$_.Message -match 'EX10-Process-Test'} | Select-Object -First 1 TimeCreated,Id,Message | Format-List
 ```
 
 **Command explanation:**
@@ -553,16 +571,18 @@ Get-WinEvent -FilterHashtable @{LogName=$log;Id=1;StartTime=$since} -MaxEvents 1
 
 ![Sysmon process creation test](../../images/10-incident-investigation/windows-sysmon-process-event-verification.png)
 
+The reference screenshot uses the equivalent `cmd.exe /k echo EX10-Process-Test` validation; `/c` exits automatically after the echo.
+
 For the remaining tests, run these commands separately:
 
 ```powershell
-Get-WinEvent -FilterHashtable @{LogName=$log;Id=11;StartTime=$since} -MaxEvents 100 | Where-Object {$_.Message -match 'TelemetryTest'} | Select-Object -First 1 TimeCreated,Id,Message | Format-List
+Get-WinEvent -FilterHashtable @{LogName=$log;Id=11;StartTime=$since} -MaxEvents 100 | Where-Object {$_.Message -match 'EX10-File-Test\.txt'} | Select-Object -First 1 TimeCreated,Id,Message | Format-List
 ```
 
 ![Sysmon file creation test](../../images/10-incident-investigation/windows-sysmon-file-event-verification.png)
 
 ```powershell
-Get-WinEvent -FilterHashtable @{LogName=$log;Id=12,13;StartTime=$since} -MaxEvents 100 | Where-Object {$_.Message -match 'TelemetryTest'} | Select-Object -First 3 TimeCreated,Id,Message | Format-List
+Get-WinEvent -FilterHashtable @{LogName=$log;Id=12,13;StartTime=$since} -MaxEvents 100 | Where-Object {$_.Message -match 'EX10-Registry-Test'} | Select-Object -First 3 TimeCreated,Id,Message | Format-List
 ```
 
 ![Sysmon registry key event test](../../images/10-incident-investigation/windows-sysmon-registry-key-event-verification.png)
@@ -574,11 +594,15 @@ Get-WinEvent -FilterHashtable @{LogName=$log;Id=3;StartTime=$since} -MaxEvents 1
 
 ![Sysmon network connection test](../../images/10-incident-investigation/windows-sysmon-network-event-verification.png)
 
+The captured Event ID 3 example came from the earlier temporary NAT provisioning phase. It shows a public HTTPS destination; the isolated-lab test above uses Ubuntu instead. Do not re-enable internet access to reproduce the screenshot.
+
 ```powershell
 Get-WinEvent -FilterHashtable @{LogName=$log;Id=22;StartTime=$since} -MaxEvents 100 | Where-Object {$_.Message -match 'ubuntu\.lab\.local'} | Select-Object -First 1 TimeCreated,Id,Message | Format-List
 ```
 
 ![Sysmon DNS query test](../../images/10-incident-investigation/windows-sysmon-dns-event-verification.png)
+
+The captured Event ID 22 example likewise shows a Microsoft DNS query from the earlier provisioning phase. The current validation uses the lab DNS server and an internal name.
 
 | Event ID | Relevant output |
 |---|---|
@@ -590,12 +614,16 @@ Get-WinEvent -FilterHashtable @{LogName=$log;Id=22;StartTime=$since} -MaxEvents 
 
 If a query does not find the event, confirm the Sysmon service and configuration, repeat only that harmless test, reset `$since` to a recent time, and check again immediately. A limited query may omit older records; increase `-MaxEvents` or widen the time window selectively. Avoid scanning the entire busy log.
 
+![Correlation of earlier Sysmon validation events using a shared PowerShell ProcessGuid and UTC timestamps](../../images/10-incident-investigation/windows-sysmon-process-event-correlation.png)
+
+The diagram summarizes the earlier provisioning-phase validation session. Correlate your current isolated-lab events by their actual identifiers and UTC timestamps rather than expecting the example values.
+
 Remove the temporary test artifacts under the same user that created them:
 
 ```powershell
-Remove-Item C:\Lab\TelemetryTest\test.txt
-Remove-Item C:\Lab\TelemetryTest
-Remove-Item HKCU:\Software\NetworkSecurityLab\TelemetryTest -Recurse
+Remove-Item C:\Lab\Validation\EX10-File-Test.txt
+Remove-Item C:\Lab\Validation
+Remove-Item HKCU:\Software\NetworkSecurityLab\EX10-Registry-Test -Recurse
 ```
 
 **Command explanation:**
@@ -605,7 +633,9 @@ Remove-Item HKCU:\Software\NetworkSecurityLab\TelemetryTest -Recurse
 
 Keep the historical Sysmon records.
 
-Take a snapshot of the clean, monitored Windows endpoint before running the simulator. In VirtualBox Manager, select the VM's **Snapshots** view and select **Take**, naming it `EX10 - Clean Endpoint`.
+Take a snapshot of the clean, monitored Windows endpoint before running the simulator. In VirtualBox Manager, select the VM's **Snapshots** view and select **Take**, naming it `EX10-Clean-Endpoint-Baseline`.
+
+![Clean Windows endpoint baseline snapshot before incident simulator execution](../../images/10-incident-investigation/windows-clean-endpoint-baseline-snapshot.png)
 
 ## Task 3 — Incident Simulator Development
 
@@ -678,9 +708,6 @@ dotnet run --no-build
 - `dotnet run --no-build` — Executes the compiled Hello World example without rebuilding.
 
 Expect a successful build and the Hello World message. These template files will be replaced with the exercise-specific source.
-
-![Offline .NET build verification](../../images/10-incident-investigation/windows-dotnet-offline-build-verification.png)
-![Hello World execution verification](../../images/10-incident-investigation/windows-dotnet-build-execution-verification.png)
 
 ### 3.3 Add the exercise source files
 
@@ -768,6 +795,8 @@ ls
 
 In either case, compute the executable hash:
 
+![SHA-256 comparison workflow for original and downloaded executable](../../images/10-incident-investigation/sha256_file_integrity_verification.png)
+
 ```powershell
 Get-FileHash .\EX10-Incident-Simulator.exe -Algorithm SHA256
 ```
@@ -779,9 +808,13 @@ Get-FileHash .\EX10-Incident-Simulator.exe -Algorithm SHA256
 
 For the precompiled release, compare the result with [SHA256SUMS.txt](simulation/SHA256SUMS.txt). Do not run the downloaded file if it differs. A locally compiled executable may legitimately have a different hash; record the hash of your own artifact for later investigation.
 
+![SHA-256 hash calculated for the locally built incident simulator](../../images/10-incident-investigation/windows-simulator-sha256-verification.png)
+
 The executable is retained for future training. Do not delete it during artifact eradication.
 
 ## Task 4 — Network Detection and Logging
+
+![Incident detection and evidence collection architecture](../../images/10-incident-investigation/incident_detection_architecture.png)
 
 ### 4.1 Prepare Kali's harmless HTTP endpoint
 
@@ -799,7 +832,7 @@ Create a dedicated folder and response file:
 
 ```bash
 mkdir -p ~/EX10/http
-printf '%s\n' 'EX10 benign training response' > ~/EX10/http/EX10-training
+printf '%s\n' 'EX10 - Benign Training Response' > ~/EX10/http/EX10-training
 cd ~/EX10/http
 ls
 ```
@@ -813,7 +846,7 @@ ls
 Start the listener in a terminal:
 
 ```bash
-python3 -u -m http.server 8080 --bind 192.168.50.10 --directory ~/EX10/http 2>&1 | tee -a ~/EX10/http-access.log
+python3 -u -m http.server 8080 --bind 192.168.50.10 --directory ~/EX10/http 2>&1 | tee -a ~/EX10/http-server.log
 ```
 
 **Command explanation:**
@@ -844,11 +877,11 @@ Expect port 8080 to be listening and the static training response. The local req
 
 ![Kali HTTP listener](../../images/10-incident-investigation/kali-http-listener-verification.png)
 
-![Kali HTTP request logging verification](../../images/10-incident-investigation/kali-http-request-logging-verification.png)
-
 If Kali is restarted, start the same listener command again before continuing. Keep the append flag so previous evidence remains available.
 
 ### 4.2 Configure a dedicated logged firewall rule
+
+![Outbound Windows to Kali traffic traverses the OPNsense LAN and WAN interfaces](../../images/10-incident-investigation/outbound_firewall_traffic_inspection.png)
 
 From the Windows VM browser, open OPNsense at `https://172.16.77.1`. Navigate to **Firewall → Rules → LAN** and select **+ Add**.
 
@@ -867,7 +900,7 @@ From the Windows VM browser, open OPNsense at `https://172.16.77.1`. Navigate to
 | Log | Checked |
 | State type | Keep state |
 | Gateway | Default |
-| Description | `EX10 - Allow Windows HTTP training` |
+| Description | `EX10 - Windows Outbound HTTP Monitoring` |
 
 Leave inversion unchecked and unrelated fields at their defaults. Save.
 
@@ -929,7 +962,11 @@ curl.exe --max-time 5 http://192.168.50.10:8080/EX10-training
 
 The response should contain the benign training text. On Kali, confirm a new request with status code `200` and the Windows source address.
 
-![Windows HTTP connectivity](../../images/10-incident-investigation/windows-firewall-rule-validation.png)
+![Initial Windows cross-network HTTP validation with status 200](../../images/10-incident-investigation/windows-external-http-connectivity-verification.png)
+
+If OPNsense or the listener was restarted, repeat the validation to confirm the connection still succeeds. The reference run used the query strings `?phase=validation` and `?phase=post-restart-validation` to distinguish those checks.
+
+![Windows post-restart HTTP validation with status 200](../../images/10-incident-investigation/windows-firewall-rule-validation.png)
 ![Kali HTTP access log](../../images/10-incident-investigation/kali-cross-network-http-request-verification.png)
 
 In OPNsense, open **Firewall → Log Files → Live View**. Filter for the Windows source IP, Kali destination IP, and port 8080. Locate the inbound LAN pass entry for the dedicated rule.
@@ -944,9 +981,15 @@ sudo grep 'filterlog' /var/log/remote/172.16.77.1/syslog.log | grep -F '172.16.7
 
 ![Debian forwarded firewall log](../../images/10-incident-investigation/debian-incident-firewall-log-verification.png)
 
+On OPNsense, inspect the active rule counters with `pfctl -vvsr`. Find the dedicated logged pass rule by its source, destination and port, or use its actual rule label to filter the output. Confirm that traffic increased its packet and state-creation counters.
+
+![Packet-filter pass rule statistics and state-creation counters](../../images/10-incident-investigation/opnsense-incident-firewall-rule-statistics.png)
+
 If Windows cannot reach Kali, verify the listener is still running, the Windows IP and route are correct, Kali's return route is present, and the narrow pass rule has actually been applied. Do not add an unrestricted WAN exception.
 
 ### 4.5 Enable Suricata
+
+![Firewall policy evaluation compared with IDS signature detection](../../images/10-incident-investigation/firewall_vs_ids_detection.png)
 
 Open **Services → Intrusion Detection → Administration → Settings** in OPNsense. If the IDS rulesets from Exercise 7 have not been downloaded, follow the controlled provisioning instructions in that exercise before continuing. Restore network isolation afterward.
 
@@ -984,8 +1027,6 @@ grep -E 'HOME_NET:|EXTERNAL_NET:' /usr/local/etc/suricata/suricata.yaml
 - `grep -E` — Displays the two network variable definitions.
 
 Verify Suricata reports a running process with a PID, HOME_NET includes `172.16.77.0/24`, and EXTERNAL_NET is the inverse of HOME_NET. If the service is stopped and `pgrep` returns nothing, confirm that **Enabled** was checked and the GUI changes were applied. Check this before modifying any configuration files.
-
-![Suricata service verification](../../images/10-incident-investigation/opnsense-suricata-service-verification.png)
 
 ### 4.6 Create the custom HTTP signature
 
@@ -1031,6 +1072,8 @@ Press **Esc**, select **leave editor**, and select **save changes** when prompte
 | `rev:1` | Rule revision |
 
 Use the exact capitalization and punctuation.
+
+![Suricata signature header, rule options and matching alert](../../images/10-incident-investigation/suricata_signature_structure.png)
 
 ```sh
 cat /usr/local/etc/suricata/local-ex10.rules
@@ -1134,7 +1177,7 @@ Confirm there are no configuration errors.
 Restart Suricata and confirm it is running:
 
 ```sh
-service suricata restart
+configctl ids restart
 service suricata status
 pgrep -lf suricata
 ```
@@ -1189,6 +1232,8 @@ The curl test is a **preparation** event. Record its timestamp and distinguish i
 
 ### 5.1 Confirm readiness
 
+![Benign simulator HTTP request, OPNsense inspection and Kali response](../../images/10-incident-investigation/simulated_http_communication.png)
+
 - Windows has the correct LAN IP, Sysmon is running, and the event log has sufficient retention.
 - OPNsense has the dedicated logged pass rule and active custom Suricata signature.
 - Debian is receiving firewall and IDS events.
@@ -1232,9 +1277,15 @@ Record the UTC time and execute the simulator:
 - HTTP status `200`.
 - A completion timestamp.
 
-![Simulator execution](../../images/10-incident-investigation/windows-incident-simulator-execution.png)
+![Simulator execution during the second run](../../images/10-incident-investigation/windows-incident-simulator-execution.png)
 
 Record the actual start and completion timestamps. Confirm Kali shows a corresponding `GET /EX10-training` with HTTP 200, and the IDS has a new alert within the execution window.
+
+The simulator console screenshot above is from the second execution. The following screenshots record network evidence from the **first** execution, before the repeat used for the full endpoint investigation in Task 6. Keep the time and source port of each execution separate.
+
+![Kali HTTP request logged during the first simulator execution](../../images/10-incident-investigation/kali-incident-http-request.png)
+
+![First-run firewall and Suricata evidence forwarded to Debian](../../images/10-incident-investigation/debian-incident-centralized-network-logs.png)
 
 If the connection fails, verify the listener, route, and applied firewall rule. Do not disable Windows security protections. If endpoint events have already aged out, retain what evidence remains and repeat the simulation once after increasing log retention. Document the subsequent execution as a separate run.
 
@@ -1434,7 +1485,7 @@ The captured firewall and IDS records were timestamped approximately 01:17:01 UT
 On Kali, use a separate terminal while the listener remains running:
 
 ```bash
-grep -F 'GET /EX10-training' ~/EX10/http-access.log | tail -n 10
+grep -F 'GET /EX10-training' ~/EX10/http-server.log | tail -n 10
 ```
 
 Find the entry associated with the same execution window and Windows source address. It should show HTTP status `200`.
@@ -1542,21 +1593,19 @@ While the Kali HTTP server remains running, use OPNsense management access and n
 | Destination | Single host `192.168.50.10/32` |
 | Destination port | Other: `8080` |
 | Log | Checked |
-| Description | `EX10 - Block Windows HTTP training` |
+| Description | `EX10 - Block Simulated Incident Communication` |
 
 The destination is Kali at `192.168.50.10`, **not** OPNsense WAN at `192.168.50.1`.
 
 Save. Select the block rule's checkbox and use the move-arrow control on the EX10 pass rule to place the block **above** it, as described in Step 4.2. The effective order must be:
 
 ```text
-EX10 - Block Windows HTTP training
-EX10 - Allow Windows HTTP training
+EX10 - Block Simulated Incident Communication
+EX10 - Windows Outbound HTTP Monitoring
 Default LAN allow rule
 ```
 
 Click **Apply changes**. Verify the order and enabled status.
-
-![Targeted network blocking rule](../../images/10-incident-investigation/opnsense-incident-network-block-rule.png)
 
 Navigate to **Firewall → Diagnostics → States** and filter for the Windows/Kali connection. If an existing matching TCP 8080 state remains, remove only that individual state using its delete control. An existing state can continue permitting a connection even after a rule change. Do not reset the entire state table.
 
@@ -1570,9 +1619,11 @@ curl.exe --max-time 5 http://192.168.50.10:8080/EX10-training
 
 The connection should time out. Kali's listener should still be operational and no new successful Windows request should appear.
 
-![Windows targeted block verification](../../images/10-incident-investigation/windows-incident-network-block-verification.png)
-
 If the benign response still appears, check the destination address, rule hierarchy, **Apply changes**, and existing connection state. The original block test initially used the firewall's WAN IP instead of Kali's IP; correcting the destination to `192.168.50.10` produced the expected timeout.
+
+![Initial incorrect block rule targeting the OPNsense WAN address instead of Kali](../../images/10-incident-investigation/opnsense-incident-network-block-rule.png)
+
+**Troubleshooting example:** The highlighted rule above contains the original incorrect destination, `192.168.50.1/32`. Do not copy that address; use `192.168.50.10/32` as specified in Step 7.3.
 
 In OPNsense, open **Firewall → Log Files → Live View** and filter on the connection. Look for LAN inbound block, Windows source, Kali destination and port 8080.
 
@@ -1636,6 +1687,8 @@ Test-Path HKCU:\Software\NetworkSecurityLab\EX10
 - `Test-Path` — Returns `True` if the specified path exists, otherwise `False`.
 
 All three should return `False`. HKCU checks must run under the same user that created the registry markers.
+
+If you removed the empty artifact directory, `Test-Path C:\Lab\IncidentArtifacts` should also return `False`, as shown in the reference screenshot.
 
 ![Artifact removal verification](../../images/10-incident-investigation/windows-incident-artifact-removal-verification.png)
 
@@ -1703,12 +1756,14 @@ On Windows:
 
 ```powershell
 Get-Service Sysmon64
-Get-MpComputerStatus | Select-Object AntivirusEnabled,RealTimeProtectionEnabled
+Get-MpComputerStatus | Select-Object AntivirusEnabled,RealTimeProtectionEnabled,BehaviorMonitorEnabled
 Get-NetFirewallProfile | Select-Object Name,Enabled
 Test-NetConnection 172.16.77.10 -Port 80
 ```
 
 Confirm Sysmon remains operational, security controls remain enabled, and Ubuntu's intended service remains reachable.
+
+![Final Windows Defender, firewall profiles and Sysmon service verification](../../images/10-incident-investigation/windows-final-security-posture-verification.png)
 
 On Debian:
 
@@ -1763,5 +1818,4 @@ The operational baseline is restored; historical telemetry, the retained simulat
 ---
 
 Return to the [Exercise 10 README](README.md), review the [prerequisite knowledge](prerequisite-knowledge.md), or return to the [project README](../../README.md).
-[10-walkthrough.md](https://github.com/user-attachments/files/36659706/10-walkthrough.md)
-
+ading 10-walkthrough (1).md…]()
