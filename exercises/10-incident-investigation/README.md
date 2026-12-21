@@ -72,7 +72,13 @@ Participants may develop and compile the provided C# source code using the .NET 
 - Targeted firewall blocking prevents subsequent communication with the simulated external endpoint, with enforcement confirmed through firewall logs.
 - Simulated file and registry artifacts are removed and baseline security controls remain operational.
 
-## Knowledge Check
+## Incident Report
+
+You can choose to complete the [Incident Investigation Report](incident-report-template.md) using evidence collected throughout this exercise.
+
+The report should document investigative findings, supporting evidence, event correlation, the incident timeline, response actions, recovery validation, and lessons learned.
+
+# Knowledge Check
 
 1. Why is endpoint telemetry important when network logs already record suspicious connections?
 2. How can process relationships help establish the origin of suspicious activity?
