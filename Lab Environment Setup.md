@@ -327,6 +327,7 @@ Expected: `172.16.77.11/24`, a route to `192.168.50.0/24` via `172.16.77.1`, and
 
 
 ### 6.1 Configure rsyslog startup ordering
+**Configuration timing:** Complete this section after configuring the centralized rsyslog receiver in Exercise 8. If you are performing initial lab setup, skip this section for now.
 
 Once rsyslog has been installed and configured as a centralized log collector, configure the service to start after the network is online. This ensures that Debian has obtained its reserved IP address before rsyslog attempts to bind to `172.16.77.11:514`.
 
