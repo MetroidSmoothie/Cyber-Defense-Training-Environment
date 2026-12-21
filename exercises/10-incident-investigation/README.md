@@ -33,7 +33,7 @@ A custom C# application generates controlled training artifacts and network acti
 
 - Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md).
 - Complete Exercises 1–9 or possess equivalent knowledge of the technologies introduced in those exercises.
-- Review the [Prerequisite Knowledge](prerequisite-knowledge.md).
+- Review the [Prerequisite Knowledge](10-prerequisite-knowledge.md).
 - Obtain appropriately licensed Windows 11 installation media and the resources required to provision an additional VM.
 
 ## Lab Systems
