@@ -25,7 +25,7 @@ An external host is conducting network reconnaissance against an internal server
 
 ## Prerequisites
 
-Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) and review the [prerequisite knowledge](prerequisite-knowledge.md).
+Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) and review the [prerequisite knowledge](07-prerequisite-knowledge.md).
 
 | Component | Address | Role |
 |---|---|---|
