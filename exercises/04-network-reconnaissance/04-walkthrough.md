@@ -83,7 +83,7 @@ nmap -sT -sV -p 22,80,443 172.16.77.10
 
 **Reading the output:** `open` indicates an accepting service; `closed` indicates the host responded but no service accepted the connection. The `VERSION` column reflects Nmap's probe-based identification and may not always be exact.
 
-![Debian service and version detection](../../images/04-network-reconnaissance-firewall-testing/debian-service-version-detection.png)
+![Debian service and version detection](../../images/04-network-reconnaissance-firewall-testing/debian_service_version_detection.png)
 
 > **Observed troubleshooting note:** An earlier Debian scan unexpectedly reported all three ports as `filtered`. Debian-to-Ubuntu ICMP connectivity and Ubuntu's SSH/Apache listeners were verified. Direct Netcat tests subsequently succeeded on TCP 22 and 80 and received `Connection refused` on TCP 443; the repeated Nmap scan then returned the results above. The cause of the earlier discrepancy was not established. No network or firewall change was made to resolve it.
 
