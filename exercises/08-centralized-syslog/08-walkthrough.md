@@ -434,6 +434,8 @@ Restart only after validation succeeds. Confirm TCP 514 is listening on `172.16.
 
 ![Listener](<../../images/08-centralized-syslog/debian-rsyslog-listener-verification.png>)
 
+Before proceeding, complete [Section 6.1 — Configure rsyslog startup ordering](../../Lab%20Environment%20Setup.md#61-configure-rsyslog-startup-ordering) to ensure the centralized logging service starts after network initialization. Perform the documented reboot and service verification before continuing.
+
 ## Task 3 — Configure and verify forwarding
 
 ### 3.1 Configure Ubuntu forwarding
