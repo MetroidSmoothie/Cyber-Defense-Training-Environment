@@ -1,8 +1,6 @@
 
 # Cyber Defense Training Environment
 
-**Project Status:** Core environment configured. Exercise enhancements in progress.
-
 **[Lab Environment Setup](Lab%20Environment%20Setup.md)**
 
 ## Overview
