@@ -249,4 +249,3 @@ This independently authored training template is adapted in scope and structure 
 ---
 
 Return to the [Exercise 10 overview](README.md) or [walkthrough](10-walkthrough.md).
-[incident-investigation-report (1).md]
