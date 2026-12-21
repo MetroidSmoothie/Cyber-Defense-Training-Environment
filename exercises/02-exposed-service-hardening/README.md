@@ -26,7 +26,7 @@ You are reviewing a segmented network's Ubuntu server. SSH and HTTP are availabl
 
 ## Prerequisites
 
-Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) and restore the default WAN policy from Exercise 1.
+Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md), review the [Prerequisite Knowledge](02-prerequisite-knowledge.md) and restore the default WAN policy from Exercise 1.
 
 | Component | Address | Role |
 |---|---|---|
