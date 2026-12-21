@@ -26,7 +26,7 @@ You are assessing a segmented network to determine which systems and services ar
 
 ## Prerequisites
 
-Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md). Confirm that all four VMs are operational, Nmap is available on Kali and Debian, and Ubuntu is running Apache and SSH.
+Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) and review the [Prerequisite Knowledge](04-prerequisite-knowledge.md). Confirm that all four VMs are operational, Nmap is available on Kali and Debian, and Ubuntu is running Apache and SSH.
 
 | Component | Address | Role |
 |---|---|---|
