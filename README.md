@@ -5,7 +5,7 @@
 
 ## Overview
 
-10 hands-on cybersecurity labs designed to provide aspiring and entry-level professionals with an accessible, reproducible environment for developing practical security skills. Built in VirtualBox using OPNsense, Kali Linux, Ubuntu, and Debian. The project features structured exercises covering network security, traffic analysis, threat detection, system hardening, and incident investigation.
+10 hands-on cybersecurity labs designed to provide aspiring and entry-level professionals with an accessible, reproducible environment for developing practical security skills. Built in VirtualBox using OPNsense, Kali Linux, Ubuntu Server, Debian, and Windows 11. The project features structured exercises covering network security, traffic analysis, system hardening, detection engineering, centralized logging, secure remote access, endpoint monitoring, and incident investigation and response.
 
 ## Before You Begin
 
@@ -19,7 +19,7 @@ Configuring this environment and completing these labs will provide valuable exp
 
 Finally, I encourage building on and personalizing this environment after configuring it. Reconfigure, rework, supplement, augment, or completely blow it up altogether. Then document it on your own GitHub repo. 
 
-## Network Topology
+## Baseline Network Topology
 
 ![Network topology showing Kali on Lab-External, OPNsense routing between the two segments, and Ubuntu and Debian on Lab-Internal. The entire VirtualBox lab is isolated from external networks.](images/lab-setup/opnsense-cybersecurity-lab-topology.png)
 
@@ -31,6 +31,7 @@ Finally, I encourage building on and personalizing this environment after config
 | OPNsense 26.7 | Stateful firewall and router | WAN `192.168.50.1/24` · LAN `172.16.77.1/24` |
 | Ubuntu | Protected application and test host | Lab-Internal — `172.16.77.10/24` (DHCP reservation) |
 | Debian | Protected service and logging host | Lab-Internal — `172.16.77.11/24` (DHCP reservation) |
+| Windows 11 | Monitored endpoint and incident simulation host (introduced in Exercise 10) | Lab-Internal — `172.16.77.12/24` (DHCP reservation) |
 
 The logical segment names in the diagram are **Lab-External** and **Lab-Internal**. In VirtualBox, their actual *Internal Network* names are `Lab-External` and `PFSense Network`, respectively. Ubuntu and Debian receive their addresses through DHCP reservations configured in OPNsense.
 
@@ -64,4 +65,4 @@ See [Lab Environment Setup](Lab%20Environment%20Setup.md) for VM configuration, 
 
 ## Security Considerations
 
-**For isolated educational use only.** This lab uses OPNsense and Linux virtual machines in an isolated VirtualBox environment. Do not attach the VMs to a production, home, or public network, and do not expose management interfaces to the internet. Use unique credentials, keep software updated, and never publish passwords, private keys, or sensitive configuration exports. Isolation reduces exposure but does not eliminate all risk.
+**For isolated educational use only.** This lab uses OPNsense, Linux, and Windows virtual machines in an isolated VirtualBox environment. Do not attach the VMs to a production, home, or public network, and do not expose management interfaces to the internet. Use unique credentials, keep software updated, and never publish passwords, private keys, or sensitive configuration exports. Isolation reduces exposure but does not eliminate all risk.
