@@ -1,6 +1,6 @@
 ﻿
 // Exercise 10 - Benign Security Incident Simulator
-// Network Security Project
+// Cyber Defense Training Environment
 // Intended exclusively for an isolated training environment.
 
 using System;
