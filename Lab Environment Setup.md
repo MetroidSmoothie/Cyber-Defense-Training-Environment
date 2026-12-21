@@ -35,27 +35,38 @@ Create the following VirtualBox machines:
 | `VM_Ubuntu` | Ubuntu Server 26.04.1 LTS | Protected application/test host |
 | `VM_Debian` | Debian 13.7 | Protected service/logging host |
 
-**Distribution:** VM images are not included in this repository. Build the environment using appropriately licensed installation media and the configuration below.
-
 ### Initial VM Preparation
 
-Before configuring the isolated VirtualBox networks, apply operating system updates and install the tools needed for the Linux guests. Temporarily attach **one NAT adapter** to each guest while downloading packages. Shut down each VM afterward and change that adapter to the correct **Internal Network** specified in [Section 2 — Network Plan](#2-network-plan). Do not leave NAT or bridged adapters enabled in the final lab.
+Before configuring the isolated VirtualBox networks, apply operating system updates and install the tools needed for the Linux guests. Temporarily attach one NAT adapter to each guest while downloading packages. Shut down each VM afterward and change that adapter to the correct Internal Network specified in [Section 2 — Network Plan](#2-network-plan). Do not leave NAT or bridged adapters enabled in the final lab.
 
 **Debian:**
 
 ```bash
 sudo apt update
-sudo apt install -y nmap tcpdump curl wget netcat-openbsd openssh-client
+sudo apt install -y nmap tcpdump curl wget netcat-openbsd openssh-client rsyslog systemd-timesyncd
 ```
 
 **Ubuntu:**
 
 ```bash
 sudo apt update
-sudo apt install -y apache2 openssh-server curl wget nmap tcpdump dnsutils netcat-openbsd
+sudo apt install -y apache2 openssh-server curl wget nmap tcpdump dnsutils netcat-openbsd ufw fail2ban nftables chrony rsyslog
 ```
 
-APT will skip reinstalling packages that are already up to date. For both Ubuntu and Debian, restore **Internal Network → `PFSense Network`** before continuing with the guest configuration sections. Kali's final adapter uses **Internal Network → `Lab-External`**. OPNsense's temporary WAN connection and its return to `Lab-External` are documented separately in Sections 3.3–3.4.
+**Kali Linux:**
+
+```bash
+sudo apt update
+sudo apt install -y nmap tcpdump curl wget netcat-openbsd wireshark openvpn python3 systemd-timesyncd
+```
+
+These packages support the activities introduced throughout Exercises 1–10. APT will skip reinstalling packages that are already up to date.
+
+Ubuntu uses chrony for time synchronization, while Debian and Kali use systemd-timesyncd. Avoid running multiple competing time synchronization services on the same system.
+
+Keep UFW inactive and Fail2ban stopped until their respective exercises. Defer exercise-specific configuration until instructed in the corresponding walkthroughs.
+
+For both Ubuntu and Debian, restore **Internal Network → `PFSense Network`** before continuing with the guest configuration sections. Kali's final adapter uses **Internal Network → `Lab-External`**. OPNsense's temporary WAN connection and its return to `Lab-External` are documented separately in Sections 3.3–3.4.
 
 ## 2. Network plan
 
