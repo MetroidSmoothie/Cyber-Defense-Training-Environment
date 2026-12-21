@@ -2,7 +2,7 @@
 
 This exercise introduces the concepts behind capturing and interpreting network traffic. Understanding how systems communicate will help you identify normal network behavior and troubleshoot communication failures.
 
-If you are unfamiliar with IP addressing, ports, or firewall filtering, review the [Exercise 01 Prerequisite Knowledge](../01-stateful-firewall-segmentation/prerequisite-knowledge.md) first.
+If you are unfamiliar with IP addressing, ports, or firewall filtering, review the [Exercise 01 Prerequisite Knowledge](../01-stateful-firewall-segmentation/01-prerequisite-knowledge.md) first.
 
 ## 1. The OSI Model
 
