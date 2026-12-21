@@ -24,7 +24,7 @@ An external client requires access to an internal web application without access
 
 ## Prerequisites
 
-Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md), [prerequisite knowledge](prerequisite-knowledge.md), and centralized logging configuration from Exercise 8.
+Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md), [prerequisite knowledge](09-prerequisite-knowledge.md), and centralized logging configuration from Exercise 8.
 
 | Component | Address | Role |
 |---|---|---|
