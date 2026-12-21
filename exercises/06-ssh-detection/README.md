@@ -26,7 +26,7 @@ An internal host is repeatedly attempting to authenticate to an Ubuntu server ov
 
 ## Prerequisites
 
-Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md). Confirm OpenSSH, Apache, Fail2ban, and nftables are available on Ubuntu, and the SSH client and Netcat are available on Debian.
+Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) and review the [Prerequisite Knowledge](06-prerequisite-knowledge.md). Confirm OpenSSH, Apache, Fail2ban, and nftables are available on Ubuntu, and the SSH client and Netcat are available on Debian.
 
 | Component | Address | Role |
 |---|---|---|
