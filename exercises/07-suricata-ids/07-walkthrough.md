@@ -1,7 +1,7 @@
 [07-walkthrough (1).md](https://github.com/user-attachments/files/35625872/07-walkthrough.1.md)
 # Exercise 7 — Suricata IDS & Detection Engineering
 
-This walkthrough demonstrates passive intrusion detection, signature analysis, environmental tuning, and custom detection development. Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) and review the [prerequisite knowledge](prerequisite-knowledge.md).
+This walkthrough demonstrates passive intrusion detection, signature analysis, environmental tuning, and custom detection development. Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) and review the [prerequisite knowledge](07-prerequisite-knowledge.md).
 
 ## Task 1 — Establish IDS Monitoring Baseline
 
