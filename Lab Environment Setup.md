@@ -512,9 +512,6 @@ The completed baseline verified successful Kali-to-OPNsense WAN ICMP and failed 
 
 ## 11. Before starting the security exercises
 
-
-## 11. Before starting the security exercises
-
 Take a VirtualBox snapshot of each VM before introducing exercise-specific rules, services, or test traffic. Keep the environment isolated, and do not publish credentials, private keys, or sensitive firewall configuration exports.
 
 Verify that all virtual machines have consistent system clocks before beginning each exercise. Consistent timestamps are necessary for accurate log analysis, event correlation, and incident investigation.
