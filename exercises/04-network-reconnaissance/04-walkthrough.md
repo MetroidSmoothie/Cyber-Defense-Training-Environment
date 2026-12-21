@@ -169,5 +169,3 @@ ping -c 4 192.168.50.1
 ![Restored reconnaissance baseline](../../images/04-network-reconnaissance-firewall-testing/kali-recon-baseline-restored.png)
 
 **Final cleanup:** If Kali Adapter 2 was enabled for OPNsense administration, shut down Kali and disable it. No other lab changes are required.
-
-[04-walkthrough.md](https://github.com/user-attachments/files/35297500/04-walkthrough.md)
