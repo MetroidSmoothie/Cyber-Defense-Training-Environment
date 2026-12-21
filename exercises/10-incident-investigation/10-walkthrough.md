@@ -1,6 +1,6 @@
 # Exercise 10 — Simulated Security Incident Investigation
 
-Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) and review the [prerequisite knowledge](prerequisite-knowledge.md) before beginning. This exercise brings together the previous nine exercises and introduces Windows endpoint telemetry and incident investigation.
+Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) and review the [prerequisite knowledge](10-prerequisite-knowledge.md) before beginning. This exercise brings together the previous nine exercises and introduces Windows endpoint telemetry and incident investigation.
 
 The incident simulator is a benign C# application. It creates clearly identified training files and non-executing registry markers, launches a harmless child process, and sends one fixed HTTP request to Kali. It does not establish functional persistence, retrieve or execute remote instructions, collect credentials, or transmit files. Perform all simulation and investigation activities exclusively within the isolated lab.
 
