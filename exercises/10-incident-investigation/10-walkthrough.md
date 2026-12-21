@@ -784,7 +784,7 @@ Confirm `EX10-Incident-Simulator.exe` and its accompanying application files app
 
 ### 3.5 Prepare and verify the executable
 
-**If using the precompiled release:** Follow the [Simulator Documentation](simulation/README.md) to obtain the release, once available. Extract the ZIP into a dedicated folder within Windows, for example `C:\Lab\Simulation`. Keep any files included in the release together. Open a regular PowerShell and change to that directory.
+**If using the precompiled release:** Follow the [Simulator Documentation](simulation/README.md) to obtain the release. Extract the ZIP into a dedicated folder within Windows, for example `C:\Lab\Simulation`. Keep any files included in the release together. Open a regular PowerShell and change to that directory.
 
 ```powershell
 cd C:\Lab\Simulation
