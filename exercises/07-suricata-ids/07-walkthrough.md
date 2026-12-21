@@ -220,7 +220,7 @@ grep 'default-rule-path:' /usr/local/etc/suricata/suricata.yaml
 
 The generated rule should begin with `alert`, not `#alert`. The `rules/` directory contains downloaded source rules; `opnsense.rules/` contains generated rules reflecting configured overrides.
 
-![ACK signature verification](../../images/07-suricata-ids/opnsense-ack-signature-verification.png)
+![ACK signature verification](../../images/07-suricata-ids/opnsense-ack-scan-signature-verification.png)
 
 Disable Kali Adapter 2 and run:
 
