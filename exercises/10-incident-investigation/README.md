@@ -6,7 +6,7 @@
 
 ## Overview
 
-This exercise serves as the capstone of the Network Security Project, bringing together the network security concepts and technologies introduced throughout the previous nine exercises while introducing Windows endpoint monitoring and incident investigation.
+This exercise serves as the capstone of the Cyber Defense project, bringing together the network security concepts and technologies introduced throughout the previous nine exercises while introducing Windows endpoint monitoring and incident investigation.
 
 Participants provision a monitored Windows endpoint, prepare a benign incident simulator, configure network detection and logging, and investigate simulated suspicious activity using endpoint and network telemetry. The exercise concludes with targeted network blocking, artifact eradication and restoration of the lab environment.
 
