@@ -11,7 +11,7 @@
 
 This environment is simple by design. It is intended for beginners to develop an understanding of fundamental IT/Networking/Cybersecurity principles, and then put them to practice through hands-on exercises.
 
-Each exercise comes with a 'prerequisite knowledge' markdown file that outlines conceptual topics that will help you to understand the context of each exercise. I highly encourage reading through them before jumping into the walk-throughs if you are still developing your foundational knowledge. These walk-throughs are not simply a list of steps to follow - throughout them, you will see command/flag/paremeter explanations, output interpretations, and other relevant considerations. Over time, the terminal will turn from gibberish to comprehensible text. 
+Each exercise comes with a 'prerequisite knowledge' markdown file that outlines conceptual topics that will help you to understand the context of each exercise. I highly encourage reading through them before jumping into the walk-throughs if you are still developing your foundational knowledge. These walk-throughs are not simply a list of steps to follow - throughout them, you will see command/flag/parameter explanations, output interpretations, and other relevant considerations. Over time, the terminal will turn from gibberish to comprehensible text. 
 
 Preconfigured .ova files are available upon request. However, I would argue that troubleshooting the configuration is JUST AS VALUABLE as completing the tasks, especially if you are new to IT in general. 
 
