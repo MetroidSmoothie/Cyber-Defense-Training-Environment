@@ -26,7 +26,7 @@ An internal workstation has been compromised and can communicate directly with o
 
 ## Prerequisites
 
-Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md). Confirm that Ubuntu and Debian are operational, UFW is available on Ubuntu, and Netcat, Wget, and Nmap are available on Debian.
+Complete the [Lab Environment Setup](../../Lab%20Environment%20Setup.md) and review the [Prerequisite Knowledge](05-prerequisite-knowledge.md). Confirm that Ubuntu and Debian are operational, UFW is available on Ubuntu, and Netcat, Wget, and Nmap are available on Debian.
 
 | Component | Address | Role |
 |---|---|---|
